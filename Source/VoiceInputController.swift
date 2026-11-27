@@ -764,6 +764,9 @@ class VoiceInputController: NSObject {
                 comment: "") + (vim.pendingKeys.isEmpty ? "" : "　" + vim.pendingKeys)
         case .commandLine:
             return vim.pendingKeys
+        case .search:
+            return vim.pendingKeys + "　"
+                + NSLocalizedString("(Enter to search, Esc to stop)", comment: "")
         case .normal:
             if !vim.pendingKeys.isEmpty {
                 return vim.pendingKeys

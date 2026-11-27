@@ -25,7 +25,7 @@ import Foundation
 import NaturalLanguage
 
 /// Vim-style editing of the voice input result being checked: one line of
-/// text, with normal, insert, visual and command-line modes.
+/// text, with normal, insert, visual, command-line and search modes.
 ///
 /// Keys are passed as the characters typed, or as "<Esc>", "<BS>", "<CR>",
 /// "<Left>", "<Right>" and "<C-r>". Positions count characters (grapheme
@@ -37,6 +37,8 @@ struct VimReviewEditor {
         case insert
         case visual
         case commandLine
+        /// Typing what to search for after / or ?.
+        case search
     }
 
     enum Action: Equatable {
@@ -60,6 +62,8 @@ struct VimReviewEditor {
     private var typedKeys: [String] = []
 
     private var lastFind: (key: String, character: String)?
+    private var lastSearch: (pattern: [String], forward: Bool)?
+    private var searchForward = true
     private var register: [String] = []
 
     private struct Snapshot {
@@ -99,21 +103,28 @@ struct VimReviewEditor {
         return min(visualAnchor, cursor)..<(max(visualAnchor, cursor) + 1)
     }
 
-    /// The command being typed, e.g. "2d" or "f", or the command line.
+    /// The command being typed, e.g. "2d" or "f", the command line, or what
+    /// is being searched for.
     var pendingKeys: String {
         if mode == .commandLine {
             return ":" + commandLine
+        }
+        if mode == .search {
+            return (searchForward ? "/" : "?") + commandLine
         }
         return typedKeys.joined()
     }
 
     // MARK: - Keys
 
-    /// Handles a key in normal, visual or command-line mode.
+    /// Handles a key in normal, visual, command-line or search mode.
     mutating func handle(key: String) -> Action {
         switch mode {
         case .commandLine:
             return handleCommandLine(key: key)
+        case .search:
+            handleSearch(key: key)
+            return .none
         case .insert:
             switch key {
             case "<Esc>":
@@ -189,7 +200,7 @@ struct VimReviewEditor {
             }
             resetCommand()
         case "h", "l", "<Left>", "<Right>", " ", "w", "b", "e", "W", "B", "E", "0", "^", "$",
-            "|", "G", ";", ",":
+            "|", "G", ";", ",", "n", "N":
             motion(key, character: nil)
         case "f", "F", "t", "T", "r", "g":
             awaiting = key
@@ -286,6 +297,15 @@ struct VimReviewEditor {
             resetCommand()
             mode = .commandLine
             commandLine = ""
+        case "/", "?":
+            guard mode == .normal else {
+                resetCommand()
+                return .none
+            }
+            resetCommand()
+            mode = .search
+            searchForward = key == "/"
+            commandLine = ""
         default:
             resetCommand()
         }
@@ -325,6 +345,66 @@ struct VimReviewEditor {
         return .none
     }
 
+    // MARK: - Search
+
+    private mutating func handleSearch(key: String) {
+        switch key {
+        case "<Esc>":
+            mode = .normal
+            commandLine = ""
+        case "<BS>":
+            if commandLine.isEmpty {
+                mode = .normal
+            } else {
+                commandLine.removeLast()
+            }
+        case "<CR>":
+            mode = .normal
+            // An empty search searches for the last pattern again.
+            let pattern = commandLine.isEmpty ? lastSearch?.pattern : commandLine.map { String($0) }
+            commandLine = ""
+            guard let pattern = pattern, !pattern.isEmpty else {
+                return
+            }
+            lastSearch = (pattern, searchForward)
+            if let found = search(pattern, forward: searchForward, count: 1, from: cursor) {
+                cursor = found
+            }
+        default:
+            if key.count == 1 {
+                commandLine += key
+            }
+        }
+    }
+
+    /// Where the pattern is found, going on from the start at the other end
+    /// of the text, or nil if it is not in the text. A pattern with no capital
+    /// letters ignores case.
+    private func search(_ pattern: [String], forward: Bool, count: Int, from start: Int) -> Int? {
+        let ignoresCase = pattern.allSatisfy { $0 == $0.lowercased() }
+        guard pattern.count <= characters.count else {
+            return nil
+        }
+        let starts = (0...(characters.count - pattern.count)).filter { position in
+            pattern.indices.allSatisfy { index in
+                let character = characters[position + index]
+                return Self.matches(ignoresCase ? character.lowercased() : character, pattern[index])
+            }
+        }
+        guard !starts.isEmpty else {
+            return nil
+        }
+        var position = start
+        for _ in 0..<count {
+            if forward {
+                position = starts.first { $0 > position } ?? starts.first!
+            } else {
+                position = starts.last { $0 < position } ?? starts.last!
+            }
+        }
+        return position
+    }
+
     // MARK: - Insert Mode
 
     private mutating func startInsert() {
@@ -332,8 +412,13 @@ struct VimReviewEditor {
         didChange = true
     }
 
-    /// Inserts typed text in insert mode.
+    /// Inserts typed text in insert mode, or adds it to what is being
+    /// searched for.
     mutating func insert(_ text: String) {
+        if mode == .search {
+            commandLine += text
+            return
+        }
         guard mode == .insert, !text.isEmpty else {
             return
         }
@@ -478,6 +563,14 @@ struct VimReviewEditor {
                 return nil
             }
             return (found, direction == "f" || direction == "t")
+        case "n", "N":
+            guard let (pattern, forward) = lastSearch,
+                let found = search(
+                    pattern, forward: key == "n" ? forward : !forward, count: count, from: cursor)
+            else {
+                return nil
+            }
+            return (found, false)
         default:
             return nil
         }

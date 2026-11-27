@@ -937,7 +937,7 @@ extension McBopomofoInputMethodController {
         let isCommandOrControl = !flags.intersection([.command, .control]).isEmpty
         switch keyCode {
         case kVK_Return, kVK_ANSI_KeypadEnter:
-            if mode == .commandLine {
+            if mode == .commandLine || mode == .search {
                 voiceInput.handleVim(key: "<CR>")
             } else {
                 voiceInput.commitReview()
@@ -954,14 +954,25 @@ extension McBopomofoInputMethodController {
             break
         }
 
-        if mode == .insert {
+        if mode == .insert || mode == .search {
+            // What is searched for is typed like text, in Bopomofo too.
             switch keyCode {
             case kVK_Escape:
-                voiceInput.vimEscape()
+                if mode == .search {
+                    voiceInput.handleVim(key: "<Esc>")
+                } else {
+                    voiceInput.vimEscape()
+                }
             case kVK_Delete:
-                voiceInput.vimBackspace()
+                if mode == .search {
+                    voiceInput.handleVim(key: "<BS>")
+                } else {
+                    voiceInput.vimBackspace()
+                }
             case kVK_LeftArrow, kVK_RightArrow:
-                voiceInput.vimMoveInInsert(by: keyCode == kVK_RightArrow ? 1 : -1)
+                if mode == .insert {
+                    voiceInput.vimMoveInInsert(by: keyCode == kVK_RightArrow ? 1 : -1)
+                }
             case kVK_Space:
                 voiceInput.insert(typedText: " ")
             default:
@@ -979,7 +990,7 @@ extension McBopomofoInputMethodController {
                     return true
                 }
                 // Bopomofo: the key handler composes, and committed text is
-                // inserted.
+                // inserted, or searched for.
                 return false
             }
             return true

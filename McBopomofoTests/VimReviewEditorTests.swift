@@ -207,4 +207,57 @@ final class VimReviewEditorTests: XCTestCase {
         type("u", into: &editor)
         XCTAssertEqual(editor.text, "今天天器很好")
     }
+
+    func testSearchesForwardAndBackward() {
+        var editor = VimReviewEditor(text: "今天天氣很好，明天天氣也很好")
+        type("0", into: &editor)
+        type("/天氣", into: &editor)
+        XCTAssertEqual(editor.pendingKeys, "/天氣")
+        type("<CR>", into: &editor)
+        XCTAssertEqual(editor.mode, .normal)
+        XCTAssertEqual(editor.cursor, 2)
+        type("n", into: &editor)
+        XCTAssertEqual(editor.cursor, 9)
+        // Wraps around to the start.
+        type("n", into: &editor)
+        XCTAssertEqual(editor.cursor, 2)
+        type("N", into: &editor)
+        XCTAssertEqual(editor.cursor, 9)
+        type("?很好<CR>", into: &editor)
+        XCTAssertEqual(editor.cursor, 4)
+        type("n", into: &editor)
+        XCTAssertEqual(editor.cursor, 12)
+    }
+
+    func testSearchMatchesFullWidthAndIgnoresCase() {
+        var editor = VimReviewEditor(text: "Hello，World")
+        type("0/,w<CR>", into: &editor)
+        XCTAssertEqual(editor.cursor, 5)
+        type("0/,W<CR>", into: &editor)
+        XCTAssertEqual(editor.cursor, 5)
+        type("0/,x<CR>", into: &editor)
+        XCTAssertEqual(editor.cursor, 0)
+        type("$/O,<CR>", into: &editor)
+        XCTAssertEqual(editor.cursor, 10)
+    }
+
+    func testSearchCanBeCancelledOrRepeated() {
+        var editor = VimReviewEditor(text: "abcabc")
+        type("0/bc<Esc>", into: &editor)
+        XCTAssertEqual(editor.mode, .normal)
+        XCTAssertEqual(editor.cursor, 0)
+        type("/c<BS><BS>", into: &editor)
+        XCTAssertEqual(editor.mode, .normal)
+        type("/c<CR>", into: &editor)
+        XCTAssertEqual(editor.cursor, 2)
+        // An empty search searches for the last pattern again.
+        type("/<CR>", into: &editor)
+        XCTAssertEqual(editor.cursor, 5)
+    }
+
+    func testDeletesToSearchMatch() {
+        var editor = VimReviewEditor(text: "今天天氣很好，明天天氣也很好")
+        type("0/明天<CR>0dn", into: &editor)
+        XCTAssertEqual(editor.text, "明天天氣也很好")
+    }
 }

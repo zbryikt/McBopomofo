@@ -58,6 +58,7 @@ defaults write io.github.zbryikt.inputmethod.DaMaiVoice VoiceInputToggleKey comm
 |---|---|
 | `h` `l` `w` `b` `e` `0` `^` `$` | 移動；`w` `b` `e` 以詞為單位，中文也會斷詞 |
 | `f` `F` `t` `T` 加字元，`;` `,` | 跳到某個字元，再重複或反向重複；`f,` 也會找到「，」 |
+| `/` `?` 加文字、Enter，`n` `N` | 往後或往前搜尋，再跳到下一個或上一個；可以用注音打中文，沒有大寫字母時不分大小寫，到頭會從另一端繼續找 |
 | 數字 | 次數，例如 `3l`、`10x`、`2dw`；`12\|` 跳到第 12 個字 |
 | `x` `X` `d` `c` `y` `D` `C` `s` `S` `r` `~` `p` `P` | 刪除、修改、複製、取代、貼上等，可接移動，例如 `dw`、`dt,` |
 | `i` `a` `I` `A`、Backspace | 進入輸入模式（Backspace 會先刪除游標前一個字）；打完按 Esc |
