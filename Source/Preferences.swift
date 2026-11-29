@@ -73,6 +73,7 @@ private let kVoiceInputReviewKey = "VoiceInputReview"
 private let kVoiceInputPanelKey = "VoiceInputPanel"
 private let kVoiceInputReviewStyleKey = "VoiceInputReviewStyle"
 private let kVoiceInputToggleKeyKey = "VoiceInputToggleKey"
+private let kVoiceInputHoldToTalkKey = "VoiceInputHoldToTalk"
 private let kUseCustomUserPhraseLocation = "UseCustomUserPhraseLocation"
 private let kCustomUserPhraseLocation = "CustomUserPhraseLocation"
 
@@ -274,6 +275,7 @@ class Preferences: NSObject {
             kVoiceInputPanelKey,
             kVoiceInputReviewStyleKey,
             kVoiceInputToggleKeyKey,
+            kVoiceInputHoldToTalkKey,
         ]
     }
 
@@ -628,6 +630,11 @@ extension Preferences {
     /// toggle mode: "shiftRightOption" or "commandRightOption".
     @UserDefault(key: kVoiceInputToggleKeyKey, defaultValue: "shiftRightOption")
     static var voiceInputToggleKey: String
+
+    /// Also records while the right Option key is held alone, transcribing on
+    /// release.
+    @UserDefault(key: kVoiceInputHoldToTalkKey, defaultValue: false)
+    static var voiceInputHoldToTalk: Bool
 }
 
 @objc class UserPhraseLocationHelper: NSObject {

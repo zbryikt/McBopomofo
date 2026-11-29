@@ -74,6 +74,9 @@ class McBopomofoInputMethodController: IMKInputController {
     // + Option + arrow keys to switch browser tabs).
     private var voiceTogglePressTimestamp: TimeInterval?
     private static let voiceToggleTapDuration: TimeInterval = 0.5
+    // Whether the right Option key is pressed alone with hold to talk off,
+    // so pressing Shift next also starts toggle-mode voice input.
+    private var isRightOptionPressedAlone = false
     // When the right Option key was last released during voice input.
     private var rightOptionReleaseTimestamp: TimeInterval = 0
     // Chrome sends a modifier key event again a few milliseconds after the
@@ -301,6 +304,7 @@ class McBopomofoInputMethodController: IMKInputController {
                     .contains(Int(event.keyCode)))
         {
             voiceTogglePressTimestamp = nil
+            isRightOptionPressedAlone = false
         }
         if Preferences.voiceInputEnabled && handleVoiceInput(event: event, client: client) {
             if event.type == .keyDown {
@@ -662,9 +666,10 @@ class McBopomofoInputMethodController: IMKInputController {
 
 extension McBopomofoInputMethodController {
 
-    /// Handles voice input. Holding the right Option key records, releasing
-    /// it transcribes; tapping it with Command held, recording toggles on (on
-    /// release) and stops on the next press. While toggled on, typed text joins the
+    /// Handles voice input. Tapping the right Option key with Shift held,
+    /// recording toggles on (on release) and stops on the next press. With
+    /// hold to talk on, holding the right Option key alone records and
+    /// releasing it transcribes. While toggled on, typed text joins the
     /// voice input, and tapping the left Option key switches typing between
     /// Bopomofo and English. Returns true if the event is consumed.
     private func handleVoiceInput(event: NSEvent, client: Any!) -> Bool {
@@ -680,11 +685,12 @@ extension McBopomofoInputMethodController {
             case kVK_RightOption:
                 switch voiceInput.phase {
                 case .idle:
+                    isRightOptionPressedAlone = false
                     guard isEmpty, let client = client as? IMKTextInput else {
                         voiceTogglePressTimestamp = nil
                         return false
                     }
-                    if let pressed = voiceTogglePressTimestamp,
+                    if isDown, let pressed = voiceTogglePressTimestamp,
                         event.timestamp - pressed < Self.repeatedModifierInterval
                     {
                         // Sent again by the app (e.g. Chrome), not released.
@@ -699,6 +705,11 @@ extension McBopomofoInputMethodController {
                         // Only the right Option key alone; with other
                         // modifiers it is part of a key combination.
                         guard event.modifierFlags.intersection(Self.otherModifiers).isEmpty else {
+                            return false
+                        }
+                        guard Preferences.voiceInputHoldToTalk else {
+                            // Toggle mode starts if Shift is pressed next.
+                            isRightOptionPressedAlone = true
                             return false
                         }
                         toggleMode = false
@@ -756,6 +767,17 @@ extension McBopomofoInputMethodController {
                 return true
             case kVK_Command, kVK_RightCommand, kVK_Control, kVK_RightControl, kVK_Shift,
                 kVK_RightShift, kVK_Function:
+                if voiceInput.phase == .idle && isRightOptionPressedAlone {
+                    isRightOptionPressedAlone = false
+                    if event.modifierFlags.contains(Self.voiceToggleModifier)
+                        && event.modifierFlags.intersection(Self.otherModifiers).isEmpty
+                    {
+                        // Shift after the right Option key: as if pressed
+                        // together, toggle mode starts on release.
+                        voiceTogglePressTimestamp = event.timestamp
+                    }
+                    return false
+                }
                 guard voiceInput.phase == .recording && !voiceInput.isToggleMode
                     && McBopomofoInputMethodController.voiceInputController === self
                     && event.modifierFlags.contains(.option)
