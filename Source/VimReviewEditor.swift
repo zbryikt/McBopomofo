@@ -260,12 +260,14 @@ struct VimReviewEditor {
             startInsert()
             resetCommand()
         case "<BS>":
-            // Starts typing, deleting the character before the cursor.
+            // Starts typing, deleting the character under the cursor, as
+            // backspace does after the last character typed.
             guard mode == .normal else {
                 resetCommand()
                 return .none
             }
             recordUndo()
+            cursor = min(cursor + 1, characters.count)
             startInsert()
             deleteBeforeCursor()
             resetCommand()

@@ -66,7 +66,7 @@ defaults write io.github.zbryikt.inputmethod.DaMaiVoice VoiceInputHoldToTalk -bo
 | `/` `?` 加文字、Enter，`n` `N` | 往後或往前搜尋，再跳到下一個或上一個；可以用注音打中文，沒有大寫字母時不分大小寫，到頭會從另一端繼續找 |
 | 數字 | 次數，例如 `3l`、`10x`、`2dw`；`12\|` 跳到第 12 個字 |
 | `x` `X` `d` `c` `y` `D` `C` `s` `S` `r` `~` `p` `P` | 刪除、修改、複製、取代、貼上等，可接移動，例如 `dw`、`dt,` |
-| `i` `a` `I` `A`、Backspace | 進入輸入模式（Backspace 會先刪除游標前一個字）；打完按 Esc |
+| `i` `a` `I` `A`、Backspace | 進入輸入模式（Backspace 會先刪除游標所在的字，所以剛講完時會刪最後一個字）；打完按 Esc |
 | `v` | 選取，再用右 Option 列出選取範圍的候選字 |
 | 右 Option | 列出游標所在詞的候選字，按數字選字 |
 | `.` | 重複上一個修改 |

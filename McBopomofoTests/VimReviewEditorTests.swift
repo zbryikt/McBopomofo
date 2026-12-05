@@ -143,9 +143,12 @@ final class VimReviewEditorTests: XCTestCase {
         var editor = VimReviewEditor(text: "abc")
         type("<BS>", into: &editor)
         XCTAssertEqual(editor.mode, .insert)
-        XCTAssertEqual(editor.text, "ac")
+        XCTAssertEqual(editor.text, "ab")
         type("x<Esc>", into: &editor)
-        XCTAssertEqual(editor.text, "axc")
+        XCTAssertEqual(editor.text, "abx")
+        editor = VimReviewEditor(text: "abc")
+        type("0<BS>", into: &editor)
+        XCTAssertEqual(editor.text, "bc")
     }
 
     func testUndoAndRedo() {
