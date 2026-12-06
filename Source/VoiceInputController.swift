@@ -1338,7 +1338,7 @@ class VoiceInputController: NSObject {
             text.addAttributes(VoicePanel.attributes(.candidate), range: range)
         }
         if selection == nil && candidateRange == nil {
-            text.insert(VoicePanel.styled("▍", .caret), at: min(reviewCursor, text.length))
+            text.insert(VoicePanel.zeroWidthCaret(), at: min(reviewCursor, text.length))
         }
         return text
     }
@@ -1444,6 +1444,16 @@ private final class VoicePanel {
 
     static func styled(_ text: String, _ style: Style) -> NSAttributedString {
         NSAttributedString(string: text, attributes: attributes(style))
+    }
+
+    /// A caret drawn between two characters without taking any room, so the
+    /// text does not move as the caret moves or comes and goes.
+    static func zeroWidthCaret() -> NSAttributedString {
+        let caret = "▏"
+        var attributes = attributes(.caret)
+        let width = (caret as NSString).size(withAttributes: attributes).width
+        attributes[.kern] = -width
+        return NSAttributedString(string: caret, attributes: attributes)
     }
 
     /// The source with the changes made so far in the (partial) result:
