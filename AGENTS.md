@@ -17,6 +17,8 @@ McBopomofo (小麥注音輸入法) is a Traditional Chinese input method engine 
 
 ## Building and Running
 
+To install DaMai Voice (the `damai` branch) on a new Mac, follow [docs/damai-setup.md](docs/damai-setup.md).
+
 ### Xcode Project Structure
 
 The project contains these main **targets**:
