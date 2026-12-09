@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大麥語音 DaMai Voice</title>
+<meta name="description" content="以小麥注音為基礎的 macOS 輸入法：注音照打，按一下就能說話，語音和手打混在一起，再用 Vim 指令快速修正。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f3ec;
+  --bg-2: #efe9dc;
+  --ink: #1f1b16;
+  --ink-2: #5b5348;
+  --ink-3: #8a8073;
+  --line: #ddd4c3;
+  --wheat: #c98a1b;
+  --wheat-soft: #f3dfb4;
+  --panel: rgba(255, 255, 255, .86);
+  --panel-line: rgba(0, 0, 0, .1);
+  --stable: #1f1b16;
+  --partial: #8a8073;
+  --typed: #1f6feb;
+  --caret: #c98a1b;
+  --sel: rgba(201, 138, 27, .32);
+  --del: #c4372c;
+  --del-bg: rgba(196, 55, 44, .1);
+  --add: #23863a;
+  --add-bg: rgba(35, 134, 58, .12);
+  --window: #ffffff;
+  --shadow: 0 18px 50px rgba(60, 40, 10, .14), 0 2px 8px rgba(60, 40, 10, .08);
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17140f;
+    --bg-2: #1f1b15;
+    --ink: #f1ebe0;
+    --ink-2: #c2b8a8;
+    --ink-3: #8d8476;
+    --line: #3a342b;
+    --wheat: #e7a83a;
+    --wheat-soft: #4a3816;
+    --panel: rgba(44, 40, 34, .9);
+    --panel-line: rgba(255, 255, 255, .1);
+    --stable: #f1ebe0;
+    --partial: #8d8476;
+    --typed: #6aa8ff;
+    --caret: #e7a83a;
+    --sel: rgba(231, 168, 58, .35);
+    --del: #ff7b6e;
+    --del-bg: rgba(255, 123, 110, .12);
+    --add: #5fd37a;
+    --add-bg: rgba(95, 211, 122, .14);
+    --window: #221e18;
+    --shadow: 0 18px 50px rgba(0, 0, 0, .45), 0 2px 8px rgba(0, 0, 0, .3);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans TC", -apple-system, "PingFang TC", sans-serif;
+  line-height: 1.75;
+}
+a { color: var(--wheat); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+kbd {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: .82em;
+  line-height: 1.4;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--window);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Hero */
+header.hero { padding: 72px 0 40px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--ink-2); font-weight: 500; }
+.brand .logo {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--wheat); color: #fff;
+  display: grid; place-items: center; font-weight: 900;
+}
+h1 {
+  font-size: clamp(40px, 8vw, 76px);
+  line-height: 1.1;
+  margin: 24px 0 16px;
+  font-weight: 900;
+  letter-spacing: -.01em;
+}
+h1 em { font-style: normal; color: var(--wheat); }
+.lede { font-size: clamp(17px, 2.4vw, 20px); color: var(--ink-2); max-width: 40em; margin: 0; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 999px;
+  font-weight: 500; text-decoration: none;
+  border: 1px solid var(--line); color: var(--ink); background: var(--window);
+}
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Mock screen */
+.stage {
+  position: relative;
+  margin-top: 48px;
+  background: linear-gradient(160deg, var(--bg-2), var(--bg));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 28px;
+  overflow: hidden;
+}
+.window {
+  background: var(--window);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  max-width: 620px;
+}
+.titlebar { display: flex; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.titlebar span { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+.doc { padding: 18px 20px 96px; font-size: 16px; color: var(--ink-2); min-height: 140px; }
+.doc .marker { display: inline-block; width: 2px; height: 1.15em; vertical-align: -.2em; background: var(--ink); }
+
+.panel {
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 10px 14px 11px;
+  max-width: 460px;
+  font-size: 13px;
+}
+.stage .panel { position: absolute; left: 64px; top: 128px; width: calc(100% - 96px); }
+.panel .head { color: var(--ink-3); font-size: 12px; display: flex; flex-wrap: wrap; gap: 0 10px; }
+.panel .head .rec { color: var(--del); }
+.panel .head .meter { font-family: var(--mono); letter-spacing: -.5px; color: var(--wheat); }
+.panel .body { font-size: 16px; line-height: 1.7; margin: 4px 0 6px; color: var(--stable); word-break: break-all; }
+.panel .foot { color: var(--ink-3); font-size: 12px; white-space: pre-line; }
+.s-partial { color: var(--partial); }
+.s-typed { color: var(--typed); }
+.s-del { color: var(--del); background: var(--del-bg); text-decoration: line-through; }
+.s-add { color: var(--add); background: var(--add-bg); }
+.s-sel { background: var(--sel); border-radius: 2px; }
+.caret {
+  display: inline-block; width: 2px; height: 1.1em; vertical-align: -.18em;
+  background: var(--caret); margin: 0 -1px; position: relative;
+}
+.caret.blink { animation: blink 1.05s steps(2, start) infinite; }
+.caret.end { width: 3px; margin: 0 0 0 1px; }
+@keyframes blink { to { visibility: hidden; } }
+
+/* Features */
+section.feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+  padding: 64px 0;
+  border-top: 1px solid var(--line);
+}
+section.feature:nth-of-type(even) .copy { order: 2; }
+.eyebrow { font-family: var(--mono); font-size: 12px; color: var(--wheat); letter-spacing: .08em; text-transform: uppercase; }
+h2 { font-size: clamp(26px, 4vw, 34px); line-height: 1.3; margin: 6px 0 14px; font-weight: 900; }
+.copy p { color: var(--ink-2); margin: 0 0 12px; }
+.copy ul { color: var(--ink-2); padding-left: 1.2em; margin: 0; }
+.copy li { margin: 4px 0; }
+.demo { display: flex; flex-direction: column; gap: 14px; }
+.demo .panel { max-width: none; }
+.step-label { font-size: 12px; color: var(--ink-3); margin-bottom: -8px; }
+
+/* Composition (bopomofo) */
+.compose {
+  background: var(--window); border-radius: 12px; box-shadow: var(--shadow);
+  padding: 18px 20px; font-size: 18px;
+}
+.compose .marked { border-bottom: 2px solid var(--ink); }
+.compose .cands {
+  margin-top: 10px; display: inline-flex; gap: 14px;
+  background: var(--panel); border: 1px solid var(--panel-line); border-radius: 8px;
+  padding: 6px 12px; font-size: 16px;
+}
+.compose .cands b { color: var(--wheat); font-weight: 500; margin-right: 3px; font-size: 12px; }
+.compose .cands .on { background: var(--sel); border-radius: 4px; padding: 0 4px; }
+
+/* Polish slider demo */
+.polish-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.polish-ctl button {
+  font: inherit; font-family: var(--mono); font-size: 14px;
+  width: 40px; height: 34px; border-radius: 8px;
+  border: 1px solid var(--line); border-bottom-width: 2px;
+  background: var(--window); color: var(--ink); cursor: pointer;
+}
+.polish-ctl button:active { transform: translateY(1px); }
+.polish-ctl .hint { color: var(--ink-3); font-size: 13px; }
+
+/* Vim */
+.vim-steps { display: grid; gap: 10px; }
+.vim-step { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; }
+.vim-step .keys { font-family: var(--mono); font-size: 13px; text-align: right; color: var(--wheat); font-weight: 600; }
+.vim-step .panel { padding: 8px 12px; }
+.vim-step .panel .body { margin: 0; font-size: 15px; }
+.vim-step .panel .foot { margin-top: 2px; }
+
+table.keys-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.keys-table th, .keys-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.keys-table th { color: var(--ink-3); font-weight: 500; font-size: 12px; }
+.keys-table td:first-child { white-space: nowrap; }
+
+section.plain { padding: 64px 0; border-top: 1px solid var(--line); }
+.note { font-size: 13px; color: var(--ink-3); }
+footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+
+@media (max-width: 760px) {
+  header.hero { padding-top: 48px; }
+  section.feature { grid-template-columns: 1fr; gap: 24px; padding: 48px 0; }
+  section.feature:nth-of-type(even) .copy { order: 0; }
+  .stage { padding: 16px; }
+  .stage .panel { position: relative; left: auto; top: auto; width: auto; margin-top: -72px; margin-left: 16px; }
+  .vim-step { grid-template-columns: 1fr; gap: 4px; }
+  .vim-step .keys { text-align: left; }
+  .keys-table td:first-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="brand"><div class="logo">麥</div>大麥語音 · DaMai Voice</div>
+  <h1>注音照打，<br><em>開口</em>就能輸入。</h1>
+  <p class="lede">大麥語音是以小麥注音為基礎的 macOS 輸入法。平常打注音完全不變；按一下快速鍵就能說話，說話途中還能手打補字，最後用 Vim 指令把錯字改好再送出。</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/zbryikt/McBopomofo/tree/damai">GitHub 原始碼</a>
+    <a class="btn" href="https://github.com/zbryikt/McBopomofo/blob/damai/docs/damai-setup.md">安裝說明</a>
+  </div>
+
+  <div class="stage" aria-label="錄音中的畫面示意">
+    <div class="window">
+      <div class="titlebar"><span></span><span></span><span></span></div>
+      <div class="doc">明天的會議記錄：<span class="marker"></span></div>
+    </div>
+    <div class="panel">
+      <div class="head"><span class="rec">● 錄音中</span><span>·</span><span>潤飾 4 <span class="meter">■■■■□□□□□□</span></span><span>·</span><span>注音</span></div>
+      <div class="body">下週二要把 <span class="s-typed">API</span> 的文件整理好，然後跟設計那邊確認<span class="s-partial">一下首頁的版型</span><span class="caret end blink"></span></div>
+      <div class="foot">聆聽中…（按右 Option 結束，Esc 取消）
+打字：注音（左 Option 切換）</div>
+    </div>
+  </div>
+  <p class="note">畫面為示意，依實際介面重繪。黑字是已確定的語音，灰字是還在辨識的部分，藍字是錄音中手打的內容。</p>
+</header>
+
+<main class="wrap">
+
+  <section class="feature">
+    <div class="copy">
+      <div class="eyebrow">01 · Bopomofo</div>
+      <h2>傳統注音，一個鍵都沒變</h2>
+      <p>大麥語音就是小麥注音：同樣的智慧選字、同樣的詞庫和使用者詞彙。語音只是多出來的一條路，不用的時候完全不會打擾你。</p>
+      <ul>
+        <li>大千、倚天、許氏等鍵盤配置照常支援</li>
+        <li>注音和英文用原本的方式切換</li>
+        <li>可以和原本的小麥注音並存</li>
+      </ul>
+    </div>
+    <div class="demo">
+      <div class="compose">
+        今天天氣<span class="marked">很不錯</span>ㄇㄚ˙
+        <div><div class="cands"><span><b>1</b><span class="on">嗎</span></span><span><b>2</b>嘛</span><span><b>3</b>麼</span><span><b>4</b>媽</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="copy">
+      <div class="eyebrow">02 · Hotkey</div>
+      <h2>一個快速鍵，直接開講</h2>
+      <p>在任何輸入框按 <kbd>⇧ Shift</kbd> + <kbd>右 Option</kbd> 開始錄音，講完再按一次 <kbd>右 Option</kbd> 結束。也可以在設定裡打開「按住右 Option 說話」，放開就結束。</p>
+      <ul>
+        <li>錄音中的文字會即時顯示在游標下方的浮動面板</li>
+        <li><kbd>Esc</kbd> 隨時取消，什麼都不會送出</li>
+        <li>支援 OpenAI 與 ElevenLabs 語音辨識</li>
+      </ul>
+    </div>
+    <div class="demo">
+      <div class="step-label">按下 ⇧ + 右 Option</div>
+      <div class="panel">
+        <div class="head"><span class="rec">● 錄音中</span><span>·</span><span>潤飾 4 <span class="meter">■■■■□□□□□□</span></span><span>·</span><span>注音</span></div>
+        <div class="body"><span class="s-partial">那我們先</span><span class="caret end blink"></span></div>
+        <div class="foot">聆聽中…（按右 Option 結束，Esc 取消）</div>
+      </div>
+      <div class="step-label">再按一次右 Option，開始整理</div>
+      <div class="panel">
+        <div class="head"><span>整理中…（Enter 略過）</span><span>·</span><span>潤飾 4 <span class="meter">■■■■□□□□□□</span></span></div>
+        <div class="body"><span class="s-del">那</span>我們先把<span class="s-del">那個</span>報告寄出去<span class="s-del">好了</span><span class="s-add">，</span>再約下午開會</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="copy">
+      <div class="eyebrow">03 · Mixed input</div>
+      <h2>邊說邊打，語音和手打混在一起</h2>
+      <p>有些字講不清楚：英文縮寫、程式名稱、人名。錄音途中直接打字，打的內容會插在你說到的那個位置，不必停下來。</p>
+      <ul>
+        <li>手打的部分以藍字顯示，潤飾時會原樣保留</li>
+        <li><kbd>左 Option</kbd> 切換手打用注音或英文</li>
+        <li>停頓一下再打字，前面的語音會先切段辨識</li>
+      </ul>
+    </div>
+    <div class="demo">
+      <div class="panel">
+        <div class="head"><span class="rec">● 錄音中</span><span>·</span><span>潤飾 4 <span class="meter">■■■■□□□□□□</span></span><span>·</span><span>英文</span></div>
+        <div class="body">幫我把 <span class="s-typed">useEffect</span> 裡面的 <span class="s-typed">fetch</span> 改成用<span class="s-partial">快取的版本</span><span class="caret end blink"></span></div>
+        <div class="foot">聆聽中…（按右 Option 結束，Esc 取消）
+打字：英文（左 Option 切換）</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="copy">
+      <div class="eyebrow">04 · Polish level</div>
+      <h2>上下鍵，調整 AI 潤飾的強度</h2>
+      <p>錄音時按 <kbd>↑</kbd> <kbd>↓</kbd> 調整語言模型介入的程度，從 0 到 10。0 是原封不動的逐字稿；越高越像整理過的書面文字。設定會記住，下次沿用。</p>
+      <ul>
+        <li>0：只要辨識結果，不經過語言模型</li>
+        <li>低：去掉「嗯、那個」等贅字，補標點</li>
+        <li>高：重整語序，改成通順的書面語</li>
+      </ul>
+      <p class="note">右邊可以直接按按鈕或鍵盤上下鍵試試看。</p>
+    </div>
+    <div class="demo">
+      <div class="panel" id="polish-panel">
+        <div class="head"><span class="rec">● 錄音中</span><span>·</span><span>潤飾 <span id="polish-level">4</span> <span class="meter" id="polish-meter">■■■■□□□□□□</span></span></div>
+        <div class="body" id="polish-body"></div>
+        <div class="foot">潤飾強度（↑↓ 調整）</div>
+      </div>
+      <div class="polish-ctl">
+        <button type="button" id="polish-up" aria-label="提高潤飾強度">↑</button>
+        <button type="button" id="polish-down" aria-label="降低潤飾強度">↓</button>
+        <span class="hint">示意文字，實際結果依模型而定</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="copy">
+      <div class="eyebrow">05 · Vim review</div>
+      <h2>送出前，用 Vim 指令修正</h2>
+      <p>錄音結束後進入「檢查」：文字還沒送出，你可以用熟悉的 Vim 按鍵移動、刪除、修改，<kbd>右 Option</kbd> 叫出同音字候選，確認無誤再按 <kbd>Enter</kbd> 送出。</p>
+      <ul>
+        <li>游標是一條細線，畫在字和字之間，一開始停在最後面</li>
+        <li><kbd>Backspace</kbd> 刪掉游標前面的字，馬上接著打</li>
+        <li>結尾的句號會自動拿掉</li>
+      </ul>
+    </div>
+    <div class="demo vim-steps">
+      <div class="vim-step">
+        <div class="keys">開始</div>
+        <div class="panel"><div class="body">我們下周再來討論這個專案<span class="caret"></span></div><div class="foot">i 輸入，v 選取，右 Option 候選字，Enter 送出</div></div>
+      </div>
+      <div class="vim-step">
+        <div class="keys">?周⏎</div>
+        <div class="panel"><div class="body">我們下<span class="caret"></span>周再來討論這個專案</div><div class="foot">搜尋「周」，游標跳到它前面</div></div>
+      </div>
+      <div class="vim-step">
+        <div class="keys">右 Option</div>
+        <div class="panel"><div class="body">我們<span class="s-sel">下周</span>再來討論這個專案</div><div class="foot">1 下週　2 下周　3 夏週
+按數字選字，Esc 關閉</div></div>
+      </div>
+      <div class="vim-step">
+        <div class="keys">1</div>
+        <div class="panel"><div class="body">我們下週<span class="caret"></span>再來討論這個專案</div></div>
+      </div>
+      <div class="vim-step">
+        <div class="keys">$ v 3h d</div>
+        <div class="panel"><div class="body">我們下週再來討論<span class="caret"></span></div><div class="foot">選取「這個專案」並刪除</div></div>
+      </div>
+      <div class="vim-step">
+        <div class="keys">⏎</div>
+        <div class="panel"><div class="body">送出「我們下週再來討論」</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="plain">
+    <div class="eyebrow">Keys</div>
+    <h2>常用按鍵</h2>
+    <table class="keys-table">
+      <thead><tr><th>按鍵</th><th>時機</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>⇧</kbd> + <kbd>右 Option</kbd></td><td>任何時候</td><td>開始錄音</td></tr>
+        <tr><td><kbd>右 Option</kbd></td><td>錄音中</td><td>結束錄音，開始辨識與潤飾</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>錄音中</td><td>調整潤飾強度 0–10</td></tr>
+        <tr><td><kbd>左 Option</kbd></td><td>錄音中、檢查中</td><td>手打切換注音或英文</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>整理中</td><td>略過潤飾，直接用辨識結果</td></tr>
+        <tr><td><kbd>h</kbd> <kbd>l</kbd> <kbd>w</kbd> <kbd>b</kbd> <kbd>e</kbd> <kbd>0</kbd> <kbd>$</kbd> <kbd>f</kbd> <kbd>t</kbd></td><td>檢查中</td><td>移動游標</td></tr>
+        <tr><td><kbd>/</kbd> <kbd>?</kbd> <kbd>n</kbd> <kbd>N</kbd></td><td>檢查中</td><td>往後、往前搜尋，全形半形標點都找得到</td></tr>
+        <tr><td><kbd>x</kbd> <kbd>d</kbd> <kbd>c</kbd> <kbd>s</kbd> <kbd>r</kbd> <kbd>.</kbd> <kbd>u</kbd></td><td>檢查中</td><td>刪除、修改、取代、重複、復原</td></tr>
+        <tr><td><kbd>i</kbd> <kbd>a</kbd> <kbd>Backspace</kbd></td><td>檢查中</td><td>開始打字補字</td></tr>
+        <tr><td><kbd>v</kbd> 然後 <kbd>右 Option</kbd></td><td>檢查中</td><td>選一段文字，請語言模型給替換建議</td></tr>
+        <tr><td><kbd>Enter</kbd> 或 <kbd>:w</kbd></td><td>檢查中</td><td>送出</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>錄音中</td><td>取消錄音</td></tr>
+        <tr><td><kbd>:q</kbd></td><td>檢查中</td><td>放棄這段結果</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="plain">
+    <div class="eyebrow">Install</div>
+    <h2>安裝</h2>
+    <p>目前從原始碼建置，需要 Xcode。步驟寫在 <a href="https://github.com/zbryikt/McBopomofo/blob/damai/docs/damai-setup.md">docs/damai-setup.md</a>：clone <code>damai</code> 分支、跑一次安裝程式，之後用 <code>Source/Tools/dev-install.sh</code> 更新。語音辨識需要你自己的 OpenAI 或 ElevenLabs API 金鑰。</p>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  大麥語音是 <a href="https://github.com/openvanilla/McBopomofo">小麥注音輸入法</a>（OpenVanilla）的分支，依原專案授權釋出。
+</footer>
+
+<script>
+(function () {
+  var samples = [
+    { max: 0, html: '嗯那個我覺得這個方案其實還可以啦就是預算的部分可能要再看一下然後時程有點趕' },
+    { max: 3, html: '<span class="s-del">嗯那個</span>我覺得這個方案其實還可以<span class="s-del">啦</span><span class="s-add">，</span><span class="s-del">就是</span>預算的部分可能要再看一下<span class="s-add">，</span><span class="s-del">然後</span>時程有點趕' },
+    { max: 6, html: '我覺得這個方案<span class="s-del">其實</span>還可以<span class="s-add">，但</span>預算<span class="s-del">的部分</span>可能要再<span class="s-del">看一下</span><span class="s-add">評估</span>，時程<span class="s-del">有點</span><span class="s-add">也稍嫌</span>趕' },
+    { max: 10, html: '<span class="s-add">整體方案可行；不過預算需要再評估，時程也偏緊。</span>' }
+  ];
+  var level = 4;
+  var body = document.getElementById('polish-body');
+  var label = document.getElementById('polish-level');
+  var meter = document.getElementById('polish-meter');
+  function render() {
+    label.textContent = level;
+    meter.textContent = '■'.repeat(level) + '□'.repeat(10 - level);
+    for (var i = 0; i < samples.length; i++) {
+      if (level <= samples[i].max) { body.innerHTML = samples[i].html; break; }
+    }
+  }
+  function adjust(delta) { level = Math.min(10, Math.max(0, level + delta)); render(); }
+  document.getElementById('polish-up').addEventListener('click', function () { adjust(1); });
+  document.getElementById('polish-down').addEventListener('click', function () { adjust(-1); });
+  var panel = document.getElementById('polish-panel');
+  var visible = false;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(panel);
+  }
+  document.addEventListener('keydown', function (event) {
+    if (!visible || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) { return; }
+    event.preventDefault();
+    adjust(event.key === 'ArrowUp' ? 1 : -1);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
