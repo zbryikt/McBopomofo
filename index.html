@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大麥語音 DaMai Voice</title>
 <meta name="description" content="以小麥注音為基礎的 macOS 輸入法：注音照打，按一下就能說話，語音和手打混在一起，再用 Vim 指令快速修正。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="大麥語音 DaMai Voice">
+<meta property="og:description" content="注音照打，開口就能輸入。傳統注音、語音手打混輸、Vim 修正、AI 潤飾強度可調的 macOS 輸入法。">
+<meta property="og:url" content="https://zbryikt.github.io/damai/">
+<meta property="og:image" content="https://zbryikt.github.io/damai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zbryikt.github.io/damai/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -275,17 +284,17 @@ footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--i
   <section class="why" aria-label="設計理念">
     <div class="card">
       <div class="eyebrow">Why 傳統注音</div>
-      <h3>選過的字就是對的，不用回頭檢查</h3>
-      <p>智慧選字會根據後面打的字，回頭改掉前面已經出現的字；打得越快，越得一直盯著畫面確認有沒有被改錯。傳統注音一字一選，選定就不會再變，手指記得的就是畫面上的字。</p>
-      <p>就算真的選錯字，也不用靠智慧選字來猜。送出前的檢查畫面裡，把可疑的字用 <kbd>v</kbd> 選起來、按 <kbd>右 Option</kbd>，語言模型會依前後文給出修正建議，按數字就換掉。錯字交給語言模型校正，不必讓智慧選字再多添一層不確定。</p>
-      <p class="who">所以大麥語音是給已經熟練傳統注音的人用的：打字靠手感，說話靠語音，兩邊都不用分心。</p>
+      <h3>選過的字就是對的</h3>
+      <p>智慧選字會回頭改掉前面的字，打得越快越得盯著畫面。傳統注音一字一選，選定就不再變。</p>
+      <p>邊說邊打時偶爾選錯字，語言模型整理時會順手修正，不必再讓智慧選字多添一層不確定。</p>
+      <p class="who">給熟練傳統注音的人：打字靠手感，說話靠語音。</p>
     </div>
     <div class="card">
       <div class="eyebrow">Why Vim</div>
       <h3>修正文字，Vim 最有效率</h3>
-      <p>語音輸入最花時間的不是說話，而是事後改錯字。用滑鼠點、用方向鍵一格一格移，都太慢。</p>
-      <p>Vim 指令幾個鍵就能跳到要改的字：<kbd>?</kbd> 搜尋、<kbd>f</kbd> 找字、<kbd>w</kbd> <kbd>b</kbd> 跳詞，再用 <kbd>x</kbd> <kbd>c</kbd> <kbd>r</kbd> 直接改掉，手不用離開鍵盤，改完按 <kbd>Enter</kbd> 送出。</p>
-      <p class="who">不熟 Vim 也沒關係：方向鍵加 Backspace 一樣能用，熟了再慢慢加指令。</p>
+      <p>語音輸入最花時間的是事後改錯字，滑鼠和方向鍵都太慢。</p>
+      <p>幾個鍵就跳到要改的字：<kbd>?</kbd> 搜尋、<kbd>f</kbd> 找字、<kbd>w</kbd> <kbd>b</kbd> 跳詞，再用 <kbd>x</kbd> <kbd>c</kbd> <kbd>r</kbd> 改掉，<kbd>Enter</kbd> 送出。</p>
+      <p class="who">不熟 Vim 也行：方向鍵加 Backspace 照樣能用。</p>
     </div>
   </section>
 
@@ -341,7 +350,7 @@ footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--i
       <h2>邊說邊打，語音和手打混在一起</h2>
       <p>有些字講不清楚：英文縮寫、程式名稱、人名。錄音途中直接打字，打的內容會插在你說到的那個位置，不必停下來。</p>
       <ul>
-        <li>手打的部分以藍字顯示，潤飾時會原樣保留</li>
+        <li>手打的部分以藍字顯示，潤飾時保留原字，只修正選錯的同音字</li>
         <li><kbd>左 Option</kbd> 切換手打用注音或英文</li>
         <li>停頓一下再打字，前面的語音會先切段辨識</li>
       </ul>
