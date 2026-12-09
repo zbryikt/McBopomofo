@@ -12,7 +12,7 @@ the steps for a coding agent (or a person) to follow on a fresh machine.
   ```
 - The repository is cloned on the `damai` branch:
   ```bash
-  git clone -b damai https://github.com/zbryikt/McBopomofo.git
+  git clone -b damai https://github.com/zbryikt/damai.git
   ```
 
 ## 2. First Install
