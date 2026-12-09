@@ -597,12 +597,25 @@ class VoiceInputController: NSObject {
     }
 
     private func finish(with text: String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if Preferences.voiceInputDropFinalPeriod {
+            trimmed = Self.droppingFinalPeriod(trimmed)
+        }
         if !trimmed.isEmpty && Preferences.voiceInputReview {
             startReview(trimmed)
             return
         }
         commit(trimmed)
+    }
+
+    /// The text without a period (。 or .) at the end; an ellipsis is kept.
+    static func droppingFinalPeriod(_ text: String) -> String {
+        guard let last = text.last, last == "。" || last == "．"
+            || (last == "." && !text.hasSuffix(".."))
+        else {
+            return text
+        }
+        return String(text.dropLast())
     }
 
     private func commit(_ text: String) {
@@ -849,14 +862,10 @@ class VoiceInputController: NSObject {
             selection = range(vim.visualRange!)
             reviewCursor = NSMaxRange(selection!)
         default:
-            if vim.characters.isEmpty {
-                selection = nil
-                reviewCursor = 0
-            } else {
-                // A block cursor on the character.
-                selection = range(vim.cursor..<(vim.cursor + 1))
-                reviewCursor = NSMaxRange(selection!)
-            }
+            // A bar between characters, as in insert mode, so that what
+            // Backspace deletes is clear.
+            selection = nil
+            reviewCursor = offsets[vim.cursor]
         }
     }
 
@@ -954,13 +963,11 @@ class VoiceInputController: NSObject {
             return
         }
         if let vim = vim, vim.mode != .visual {
-            // The word at the cursor, or before it while typing.
+            // The word before the cursor, or after it at the start.
             guard reviewText.length > 0 else {
                 return
             }
-            let index =
-                vim.mode == .insert
-                ? max(reviewCursor - 1, 0) : (selection?.location ?? reviewCursor)
+            let index = min(max(reviewCursor - 1, 0), reviewText.length - 1)
             if Self.word(in: reviewText, containing: index) != nil {
                 openCandidates(at: index)
             } else {

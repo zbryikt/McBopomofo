@@ -49,7 +49,8 @@ final class VimReviewEditorTests: XCTestCase {
     func testStartsAtTheEnd() {
         let editor = VimReviewEditor(text: "abc")
         XCTAssertEqual(editor.mode, .normal)
-        XCTAssertEqual(editor.cursor, 2)
+        // After the last character, where the bar cursor is drawn.
+        XCTAssertEqual(editor.cursor, 3)
     }
 
     func testMovesWithCounts() {
@@ -59,13 +60,13 @@ final class VimReviewEditorTests: XCTestCase {
         type("3l", into: &editor)
         XCTAssertEqual(editor.cursor, 3)
         type("10l", into: &editor)
-        XCTAssertEqual(editor.cursor, 9)
+        XCTAssertEqual(editor.cursor, 10)
         type("2h", into: &editor)
-        XCTAssertEqual(editor.cursor, 7)
+        XCTAssertEqual(editor.cursor, 8)
         type("4|", into: &editor)
         XCTAssertEqual(editor.cursor, 3)
         type("$", into: &editor)
-        XCTAssertEqual(editor.cursor, 9)
+        XCTAssertEqual(editor.cursor, 10)
     }
 
     func testDeletesWithCount() {
@@ -94,7 +95,8 @@ final class VimReviewEditorTests: XCTestCase {
         type("0cwbye<Esc>", into: &editor)
         XCTAssertEqual(editor.text, "bye world")
         XCTAssertEqual(editor.mode, .normal)
-        XCTAssertEqual(editor.cursor, 2)
+        // Esc leaves the cursor where typing stopped.
+        XCTAssertEqual(editor.cursor, 3)
     }
 
     func testFindAndRepeat() {
@@ -132,7 +134,7 @@ final class VimReviewEditorTests: XCTestCase {
         type("w.w.", into: &editor)
         XCTAssertEqual(editor.text, "X X X")
         editor = VimReviewEditor(text: "abc")
-        type("0iZ<Esc>l.", into: &editor)
+        type("0iZ<Esc>.", into: &editor)
         XCTAssertEqual(editor.text, "ZZabc")
         editor = VimReviewEditor(text: "abcdefgh")
         type("0x3.", into: &editor)
@@ -147,8 +149,11 @@ final class VimReviewEditorTests: XCTestCase {
         type("x<Esc>", into: &editor)
         XCTAssertEqual(editor.text, "abx")
         editor = VimReviewEditor(text: "abc")
+        type("h<BS>", into: &editor)
+        XCTAssertEqual(editor.text, "ac")
+        editor = VimReviewEditor(text: "abc")
         type("0<BS>", into: &editor)
-        XCTAssertEqual(editor.text, "bc")
+        XCTAssertEqual(editor.text, "abc")
     }
 
     func testUndoAndRedo() {
@@ -165,6 +170,14 @@ final class VimReviewEditorTests: XCTestCase {
         XCTAssertEqual(editor.text, "bc")
     }
 
+    func testVisualFromTheEnd() {
+        var editor = VimReviewEditor(text: "abc")
+        type("vh", into: &editor)
+        XCTAssertEqual(editor.visualRange, 1..<3)
+        type("<Esc>$x", into: &editor)
+        XCTAssertEqual(editor.text, "abc")
+    }
+
     func testVisual() {
         var editor = VimReviewEditor(text: "abcdef")
         type("0lvll", into: &editor)
@@ -178,8 +191,10 @@ final class VimReviewEditorTests: XCTestCase {
         var editor = VimReviewEditor(text: "abc")
         type("0ylp", into: &editor)
         XCTAssertEqual(editor.text, "aabc")
-        type("$xP", into: &editor)
-        XCTAssertEqual(editor.text, "aacb")
+        type("$hx0P", into: &editor)
+        XCTAssertEqual(editor.text, "caab")
+        type("$p", into: &editor)
+        XCTAssertEqual(editor.text, "caabc")
     }
 
     func testCommandLine() {
@@ -241,7 +256,7 @@ final class VimReviewEditorTests: XCTestCase {
         type("0/,x<CR>", into: &editor)
         XCTAssertEqual(editor.cursor, 0)
         type("$/O,<CR>", into: &editor)
-        XCTAssertEqual(editor.cursor, 10)
+        XCTAssertEqual(editor.cursor, 11)
     }
 
     func testSearchCanBeCancelledOrRepeated() {

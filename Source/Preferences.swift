@@ -74,6 +74,7 @@ private let kVoiceInputPanelKey = "VoiceInputPanel"
 private let kVoiceInputReviewStyleKey = "VoiceInputReviewStyle"
 private let kVoiceInputToggleKeyKey = "VoiceInputToggleKey"
 private let kVoiceInputHoldToTalkKey = "VoiceInputHoldToTalk"
+private let kVoiceInputDropFinalPeriodKey = "VoiceInputDropFinalPeriod"
 private let kUseCustomUserPhraseLocation = "UseCustomUserPhraseLocation"
 private let kCustomUserPhraseLocation = "CustomUserPhraseLocation"
 
@@ -276,6 +277,7 @@ class Preferences: NSObject {
             kVoiceInputReviewStyleKey,
             kVoiceInputToggleKeyKey,
             kVoiceInputHoldToTalkKey,
+            kVoiceInputDropFinalPeriodKey,
         ]
     }
 
@@ -635,6 +637,11 @@ extension Preferences {
     /// release.
     @UserDefault(key: kVoiceInputHoldToTalkKey, defaultValue: false)
     static var voiceInputHoldToTalk: Bool
+
+    /// Drops the period at the end of the result, which is rarely wanted
+    /// in a chat or a search box.
+    @UserDefault(key: kVoiceInputDropFinalPeriodKey, defaultValue: true)
+    static var voiceInputDropFinalPeriod: Bool
 }
 
 @objc class UserPhraseLocationHelper: NSObject {

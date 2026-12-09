@@ -48,7 +48,8 @@ struct VimReviewEditor {
     }
 
     private(set) var characters: [String]
-    /// The character under the cursor, or in insert mode, the insertion point.
+    /// The character under the cursor, drawn as a bar before it; it may be
+    /// after the last character.
     private(set) var cursor: Int
     private(set) var mode: Mode = .normal
     private(set) var commandLine = ""
@@ -88,7 +89,7 @@ struct VimReviewEditor {
 
     init(text: String) {
         characters = text.map { String($0) }
-        cursor = max(characters.count - 1, 0)
+        cursor = characters.count
     }
 
     var text: String {
@@ -260,14 +261,12 @@ struct VimReviewEditor {
             startInsert()
             resetCommand()
         case "<BS>":
-            // Starts typing, deleting the character under the cursor, as
-            // backspace does after the last character typed.
+            // Starts typing, deleting the character before the cursor.
             guard mode == .normal else {
                 resetCommand()
                 return .none
             }
             recordUndo()
-            cursor = min(cursor + 1, characters.count)
             startInsert()
             deleteBeforeCursor()
             resetCommand()
@@ -276,6 +275,7 @@ struct VimReviewEditor {
                 mode = .normal
             } else if !characters.isEmpty {
                 mode = .visual
+                cursor = min(cursor, characters.count - 1)
                 visualAnchor = cursor
             }
             resetCommand()
@@ -463,7 +463,6 @@ struct VimReviewEditor {
             return
         }
         mode = .normal
-        cursor = clampedNormal(cursor - 1)
         if var change = changeBeingTyped {
             change.append(.escape)
             lastChange = change
@@ -512,14 +511,14 @@ struct VimReviewEditor {
         case "h", "<Left>":
             return (max(cursor - count, 0), false)
         case "l", "<Right>", " ":
-            // An operator may reach past the last character.
-            return (min(cursor + count, operatorKey != nil ? characters.count : last), false)
+            // Past the last character, as in Vim with virtualedit=onemore.
+            return (min(cursor + count, mode == .visual ? last : characters.count), false)
         case "0":
             return (0, false)
         case "^":
             return (firstNonBlank, false)
         case "$":
-            return (last, true)
+            return operatorKey != nil || mode == .visual ? (last, true) : (characters.count, false)
         case "|":
             return (min(count - 1, last), false)
         case "G":
@@ -664,8 +663,10 @@ struct VimReviewEditor {
         characters.firstIndex { !isBlank($0) } ?? 0
     }
 
+    /// The cursor is drawn as a bar before the character under it, so it may
+    /// also be after the last character, as in Vim with virtualedit=onemore.
     private func clampedNormal(_ position: Int) -> Int {
-        min(max(position, 0), max(characters.count - 1, 0))
+        min(max(position, 0), characters.count)
     }
 
     // MARK: - Changes
@@ -714,7 +715,7 @@ struct VimReviewEditor {
         for index in cursor..<(cursor + count) {
             characters[index] = character
         }
-        cursor += count - 1
+        cursor += count
         didChange = true
     }
 
@@ -745,10 +746,10 @@ struct VimReviewEditor {
             return
         }
         recordUndo()
-        let position = after && !characters.isEmpty ? cursor + 1 : cursor
+        let position = after ? min(cursor + 1, characters.count) : cursor
         let pasted = Array([[String]](repeating: register, count: count).joined())
         characters.insert(contentsOf: pasted, at: position)
-        cursor = position + pasted.count - 1
+        cursor = position + pasted.count
         didChange = true
     }
 
@@ -761,10 +762,7 @@ struct VimReviewEditor {
         recordUndo()
         let replacement = text.map { String($0) }
         characters.replaceSubrange(range, with: replacement)
-        cursor =
-            mode == .insert
-            ? range.lowerBound + replacement.count
-            : clampedNormal(range.lowerBound + replacement.count - 1)
+        cursor = range.lowerBound + replacement.count
         if mode == .visual {
             mode = .normal
         }
