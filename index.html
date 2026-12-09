@@ -217,6 +217,16 @@ table.keys-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .keys-table th { color: var(--ink-3); font-weight: 500; font-size: 12px; }
 .keys-table td:first-child { white-space: nowrap; }
 
+/* Why */
+.why { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 8px 0 64px; }
+.why .card {
+  background: var(--window); border: 1px solid var(--line); border-radius: 14px;
+  padding: 24px 24px 20px;
+}
+.why h3 { font-size: 20px; margin: 4px 0 10px; font-weight: 900; line-height: 1.4; }
+.why p { color: var(--ink-2); margin: 0 0 10px; }
+.why .who { font-size: 14px; color: var(--ink); border-left: 3px solid var(--wheat); padding-left: 10px; margin-top: 14px; }
+
 section.plain { padding: 64px 0; border-top: 1px solid var(--line); }
 .note { font-size: 13px; color: var(--ink-3); }
 footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
@@ -224,6 +234,7 @@ footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--i
 @media (max-width: 760px) {
   header.hero { padding-top: 48px; }
   section.feature { grid-template-columns: 1fr; gap: 24px; padding: 48px 0; }
+  .why { grid-template-columns: 1fr; }
   section.feature:nth-of-type(even) .copy { order: 0; }
   .stage { padding: 16px; }
   .stage .panel { position: relative; left: auto; top: auto; width: auto; margin-top: -72px; margin-left: 16px; }
@@ -240,8 +251,8 @@ footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--i
   <h1>注音照打，<br><em>開口</em>就能輸入。</h1>
   <p class="lede">大麥語音是以小麥注音為基礎的 macOS 輸入法。平常打注音完全不變；按一下快速鍵就能說話，說話途中還能手打補字，最後用 Vim 指令把錯字改好再送出。</p>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/zbryikt/McBopomofo/tree/damai">GitHub 原始碼</a>
-    <a class="btn" href="https://github.com/zbryikt/McBopomofo/blob/damai/docs/damai-setup.md">安裝說明</a>
+    <a class="btn primary" href="https://github.com/zbryikt/damai/tree/damai">GitHub 原始碼</a>
+    <a class="btn" href="https://github.com/zbryikt/damai/blob/damai/docs/damai-setup.md">安裝說明</a>
   </div>
 
   <div class="stage" aria-label="錄音中的畫面示意">
@@ -261,12 +272,30 @@ footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--i
 
 <main class="wrap">
 
+  <section class="why" aria-label="設計理念">
+    <div class="card">
+      <div class="eyebrow">Why 傳統注音</div>
+      <h3>選過的字就是對的，不用回頭檢查</h3>
+      <p>智慧選字會根據後面打的字，回頭改掉前面已經出現的字；打得越快，越得一直盯著畫面確認有沒有被改錯。傳統注音一字一選，選定就不會再變，手指記得的就是畫面上的字。</p>
+      <p>語音辨識本來就會有錯字，我們不想再多一個「選字會不會跑掉」的變數。</p>
+      <p class="who">所以大麥語音是給已經熟練傳統注音的人用的：打字靠手感，說話靠語音，兩邊都不用分心。</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Why Vim</div>
+      <h3>修正文字，Vim 最有效率</h3>
+      <p>語音輸入最花時間的不是說話，而是事後改錯字。用滑鼠點、用方向鍵一格一格移，都太慢。</p>
+      <p>Vim 指令幾個鍵就能跳到要改的字：<kbd>?</kbd> 搜尋、<kbd>f</kbd> 找字、<kbd>w</kbd> <kbd>b</kbd> 跳詞，再用 <kbd>x</kbd> <kbd>c</kbd> <kbd>r</kbd> 直接改掉，手不用離開鍵盤，改完按 <kbd>Enter</kbd> 送出。</p>
+      <p class="who">不熟 Vim 也沒關係：方向鍵加 Backspace 一樣能用，熟了再慢慢加指令。</p>
+    </div>
+  </section>
+
   <section class="feature">
     <div class="copy">
       <div class="eyebrow">01 · Bopomofo</div>
       <h2>傳統注音，一個鍵都沒變</h2>
-      <p>大麥語音就是小麥注音：同樣的智慧選字、同樣的詞庫和使用者詞彙。語音只是多出來的一條路，不用的時候完全不會打擾你。</p>
+      <p>選「大麥傳統注音」輸入法，就是熟悉的一字一選：打完注音、選字、確定，字就固定下來。語音只是多出來的一條路，不用的時候完全不會打擾你。</p>
       <ul>
+        <li>也保留小麥注音的智慧選字模式，兩種都能用</li>
         <li>大千、倚天、許氏等鍵盤配置照常支援</li>
         <li>注音和英文用原本的方式切換</li>
         <li>可以和原本的小麥注音並存</li>
@@ -274,7 +303,7 @@ footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--i
     </div>
     <div class="demo">
       <div class="compose">
-        今天天氣<span class="marked">很不錯</span>ㄇㄚ˙
+        今天天氣很不錯<span class="marked">ㄇㄚ˙</span>
         <div><div class="cands"><span><b>1</b><span class="on">嗎</span></span><span><b>2</b>嘛</span><span><b>3</b>麼</span><span><b>4</b>媽</span></div></div>
       </div>
     </div>
@@ -419,7 +448,7 @@ footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--i
   <section class="plain">
     <div class="eyebrow">Install</div>
     <h2>安裝</h2>
-    <p>目前從原始碼建置，需要 Xcode。步驟寫在 <a href="https://github.com/zbryikt/McBopomofo/blob/damai/docs/damai-setup.md">docs/damai-setup.md</a>：clone <code>damai</code> 分支、跑一次安裝程式，之後用 <code>Source/Tools/dev-install.sh</code> 更新。語音辨識需要你自己的 OpenAI 或 ElevenLabs API 金鑰。</p>
+    <p>目前從原始碼建置，需要 Xcode。步驟寫在 <a href="https://github.com/zbryikt/damai/blob/damai/docs/damai-setup.md">docs/damai-setup.md</a>：clone <code>damai</code> 分支、跑一次安裝程式，之後用 <code>Source/Tools/dev-install.sh</code> 更新。語音辨識需要你自己的 OpenAI 或 ElevenLabs API 金鑰。</p>
   </section>
 
 </main>
